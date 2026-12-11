@@ -19,5 +19,5 @@ $ sha256sum data/raw/tickets_raw.csv   # after
 4bc2ca11870a365cbc1d07fb7067b1e8f3824e6672edbaa2a7eaea34ded6f947  data/raw/tickets_raw.csv
 
 $ python -m ticket_wrangling --output-dir data/raw/processed   # must be refused
-error: Output folder data/raw/processed is inside the raw data folder raw/. Write processed data somewhere else (for example data/processed).
+error: Output folder data/raw/processed is inside the input folder raw/ (which holds tickets_raw.csv). Write processed data somewhere else (for example data/processed).
 exit code: 2

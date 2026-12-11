@@ -38,4 +38,13 @@ rm -rf data/processed
 } > results/pipeline_run.log
 
 $PY study/pandas_study.py > results/study_output.txt 2>&1
+
+# Optional: prove the lowest supported pandas still works (PY_MIN=/path/to/python).
+if [ -n "${PY_MIN:-}" ]; then
+  {
+    echo "\$ python -m pytest -q   # minimum supported pandas"
+    echo "# $($PY_MIN -c 'import pandas, platform; print(f"pandas {pandas.__version__}, Python {platform.python_version()}")')"
+    PYTHONPATH=src $PY_MIN -m pytest -q -p no:cacheprovider 2>&1 | tail -3
+  } > results/test_results_min_pandas.txt
+fi
 tail -1 results/test_results.txt

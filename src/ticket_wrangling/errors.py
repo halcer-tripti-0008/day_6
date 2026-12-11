@@ -11,6 +11,11 @@ class SchemaError(TicketWranglingError):
     """The raw file's structure, or the processed table, breaks the schema."""
 
 
+class ProcessedDataError(SchemaError):
+    """The *processed* table breaks the schema. The input is not to blame: this
+    is a bug in the cleaning code, and the CLI reports it with exit code 1."""
+
+
 class InputFileError(TicketWranglingError):
     """The input file cannot be read (missing, empty, bad encoding, malformed CSV)."""
 

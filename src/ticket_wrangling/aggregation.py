@@ -131,12 +131,19 @@ def rating_summary(clean: pd.DataFrame) -> pd.DataFrame:
 
 
 def category_priority_matrix(clean: pd.DataFrame) -> pd.DataFrame:
-    """Ticket counts, category x priority (reshaping with ``crosstab``), with totals."""
-    matrix = pd.crosstab(
-        _labels(clean["category"], ALLOWED_CATEGORIES).rename("category"),
-        _labels(clean["priority"], PRIORITY_ORDER).rename("priority"),
-        dropna=False,
+    """Ticket counts, category x priority (long -> wide with ``unstack``), with totals.
+
+    Not ``pd.crosstab``: on pandas 2.2 it returns duplicate labels for an empty
+    table, and the ``reindex`` below then fails. Grouping by both categorical
+    labels with ``observed=False`` always yields every combination, even with no rows.
+    """
+    pairs = pd.DataFrame(
+        {
+            "category": _labels(clean["category"], ALLOWED_CATEGORIES),
+            "priority": _labels(clean["priority"], PRIORITY_ORDER),
+        }
     )
+    matrix = pairs.groupby(["category", "priority"], observed=False).size().unstack("priority")
     matrix.index = matrix.index.astype(str)
     matrix.columns = matrix.columns.astype(str)
     matrix = matrix.reindex(

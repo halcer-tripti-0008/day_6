@@ -193,3 +193,39 @@ def test_cli_reports_bad_input_without_a_traceback(tmp_path, capsys):
     )
     assert code == 2
     assert "Missing required column" in capsys.readouterr().err
+
+
+# --- fixes from the review (regression) -------------------------------------------
+
+
+def test_output_inside_reference_folder_is_refused(tmp_path):
+    ref_dir = tmp_path / "reference"
+    ref_dir.mkdir()
+    ref_copy = shutil.copy(SAMPLE_REFERENCE, ref_dir / "categories.csv")
+    with pytest.raises(RawDataProtectionError, match="categories.csv"):
+        run_pipeline(SAMPLE_RAW, ref_copy, ref_dir / "out")
+
+
+def test_no_temporary_files_are_left_behind(tmp_path):
+    run_pipeline(SAMPLE_RAW, SAMPLE_REFERENCE, tmp_path)
+    assert not list(tmp_path.rglob("*.tmp"))
+
+
+def test_raw_file_changing_during_the_run_is_detected(tmp_path, monkeypatch):
+    import ticket_wrangling.pipeline as pipeline
+
+    monkeypatch.setattr(pipeline, "sha256_of", lambda path: "0" * 64)  # "file changed"
+    with pytest.raises(RawDataProtectionError, match="changed during the run"):
+        run_pipeline(SAMPLE_RAW, SAMPLE_REFERENCE, tmp_path)
+
+
+def test_cli_reports_a_processing_bug_with_exit_code_1(tmp_path, capsys, monkeypatch):
+    import ticket_wrangling.cli as cli
+    from ticket_wrangling.errors import ProcessedDataError
+
+    def broken(*_args):
+        raise ProcessedDataError("Processed data breaks the schema: customer_rating: values above 5")
+
+    monkeypatch.setattr(cli, "run_pipeline", broken)
+    assert cli.main(["--output-dir", str(tmp_path)]) == 1
+    assert "internal error" in capsys.readouterr().err

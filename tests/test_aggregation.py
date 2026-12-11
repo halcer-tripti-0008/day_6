@@ -229,3 +229,13 @@ def test_empty_table_gives_zero_counts_and_missing_averages(reference):
     assert summaries["priority"]["share_pct"].isna().all()
     assert summaries["category"]["avg_rating"].isna().all()
     assert overview(empty)["avg_rating"] is None
+
+
+def test_matrix_of_an_empty_table_is_all_zero():
+    # Regression: pd.crosstab on pandas 2.2 returned duplicate labels for an
+    # empty table and the following reindex raised ValueError.
+    empty = clean_tickets(make_raw({"ticket_id": ""})).clean
+    matrix = category_priority_matrix(empty).set_index("category")
+    assert matrix.index.tolist() == ["account", "billing", "shipping", "technical", "total"]
+    assert matrix.columns.tolist() == ["low", "medium", "high", "total"]
+    assert int(matrix.to_numpy().sum()) == 0

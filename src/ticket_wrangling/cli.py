@@ -6,7 +6,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 
-from .errors import TicketWranglingError
+from .errors import ProcessedDataError, TicketWranglingError
 from .pipeline import run_pipeline
 
 
@@ -19,6 +19,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         run = run_pipeline(args.input, args.reference, args.output_dir)
+    except ProcessedDataError as exc:
+        print(f"internal error (please report): {exc}", file=sys.stderr)
+        return 1
     except TicketWranglingError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

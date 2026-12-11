@@ -8,8 +8,8 @@ golden numbers in `tests/test_pipeline.py`.
 
 1. **Raw data is read-only.** The raw file is only ever opened for reading,
    every cell is read as text, and pandas' own NA guessing is switched off. The
-   pipeline compares the file's SHA-256 before and after the run and refuses to
-   write inside the raw folder.
+   pipeline compares the SHA-256 of the parsed bytes with the file after the
+   run, and refuses to write inside the raw or reference folder.
 2. **Missing values are kept, not imputed.** A blank or rejected value becomes
    `<NA>` and stays `<NA>` in the processed table. No means, medians, zeros or
    "unknown" strings are filled in. Summaries show missing values as their own
@@ -45,7 +45,9 @@ not carried into the processed data.
 Checked **before** transformation (`validate_raw_schema`, plus the loader):
 file exists and is not empty, UTF-8 (a BOM is accepted), well-formed CSV,
 **every row has as many fields as the header**, no repeated column names, all
-required columns present, cells read as text.
+required columns present, cells read as text. Column names are matched
+ignoring case and surrounding spaces (`Ticket_ID ` = `ticket_id`); the
+repeated-name check runs after that normalisation.
 
 Checked **after** cleaning (`validate_clean_schema`), as a post-condition:
 exact column order, exact dtypes, allowed sets, ranges, non-null and unique

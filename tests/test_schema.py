@@ -140,3 +140,26 @@ def test_reference_sla_must_be_a_positive_number(write_csv, sla):
     path = write_csv(f"category,owner_team,sla_hours\nbilling,A,{sla}\n", "ref.csv")
     with pytest.raises(SchemaError, match="sla_hours"):
         read_category_reference(path)
+
+
+# --- column-name normalisation (regression) ------------------------------------
+
+
+def test_column_names_match_case_insensitively(write_csv):
+    header = "Ticket_ID, Category ,PRIORITY,description,resolution_time_hours,customer_rating,Status"
+    raw = read_raw_tickets(write_csv(f"{header}\n{ROW}\n"))
+    assert list(raw.frame.columns) == list(REQUIRED_COLUMNS)
+    assert clean_tickets(raw.frame).clean.loc[0, "ticket_id"] == "T-1"
+
+
+def test_names_differing_only_in_case_count_as_repeated(write_csv):
+    with pytest.raises(SchemaError, match="Repeated column.*status"):
+        read_raw_tickets(write_csv(f"{HEADER},Status\n{ROW},open\n"))
+
+
+def test_broken_processed_data_raises_processed_data_error():
+    from ticket_wrangling.errors import ProcessedDataError
+
+    clean = clean_tickets(make_raw({"ticket_id": "T-1"})).clean
+    with pytest.raises(ProcessedDataError):
+        validate_clean_schema(clean.drop(columns="status"))

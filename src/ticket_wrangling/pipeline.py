@@ -2,9 +2,12 @@
 
 Raw and processed data are kept apart:
 
-* The raw file is only ever opened for reading. Its SHA-256 is taken before and
-  after the run, and the run fails if it changed.
-* The output folder may not be the raw file's folder or anywhere inside it.
+* The raw file is only ever opened for reading. The SHA-256 of the bytes that
+  were parsed is compared with the file after the run; the run fails if it changed.
+* The output folder may not be the folder of the raw file or of the reference
+  table, nor anywhere inside them.
+* Each output file is written to a temporary name and renamed into place, so a
+  crash never leaves a half-written file.
 * Outputs carry no timestamps or absolute paths, so the same input always
   produces byte-identical files (tested in ``test_pipeline.py``).
 """
@@ -12,6 +15,7 @@ Raw and processed data are kept apart:
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -49,9 +53,8 @@ class PipelineRun:
 
 def run_pipeline(input_path: Path | str, reference_path: Path | str, output_dir: Path | str) -> PipelineRun:
     input_path, reference_path, output_dir = Path(input_path), Path(reference_path), Path(output_dir)
-    _check_output_location(input_path, output_dir)
+    _check_output_location(output_dir, input_path, reference_path)
 
-    raw_hash_before = sha256_of(input_path) if input_path.is_file() else None
     raw = read_raw_tickets(input_path)
     reference = read_category_reference(reference_path)
 
@@ -73,7 +76,8 @@ def run_pipeline(input_path: Path | str, reference_path: Path | str, output_dir:
 
     written = _write_outputs(output_dir, cleaning, quality, summaries, headline, manifest)
 
-    if sha256_of(input_path) != raw_hash_before:
+    # raw.sha256 is the hash of the exact bytes that were parsed at the start.
+    if sha256_of(input_path) != raw.sha256:
         raise RawDataProtectionError(f"{input_path.name} changed during the run.")
     return PipelineRun(cleaning, quality, summaries, headline, written)
 
@@ -83,14 +87,17 @@ def run_pipeline(input_path: Path | str, reference_path: Path | str, output_dir:
 # ---------------------------------------------------------------------------
 
 
-def _check_output_location(input_path: Path, output_dir: Path) -> None:
-    raw_dir = input_path.resolve().parent
+def _check_output_location(output_dir: Path, *inputs: Path) -> None:
+    """The output folder may not be, or be inside, the folder of any input file."""
     out = output_dir.resolve()
-    if out == raw_dir or raw_dir in out.parents:
-        raise RawDataProtectionError(
-            f"Output folder {output_dir} is inside the raw data folder {raw_dir.name}/. "
-            "Write processed data somewhere else (for example data/processed)."
-        )
+    for source in inputs:
+        source_dir = source.resolve().parent
+        if out == source_dir or source_dir in out.parents:
+            raise RawDataProtectionError(
+                f"Output folder {output_dir} is inside the input folder {source_dir.name}/ "
+                f"(which holds {source.name}). Write processed data somewhere else "
+                "(for example data/processed)."
+            )
 
 
 def _write_outputs(
@@ -110,11 +117,13 @@ def _write_outputs(
         for column in rounded.columns:
             if pd.api.types.is_float_dtype(rounded[column]):
                 rounded[column] = rounded[column].round(DECIMALS)
-        rounded.to_csv(path, index=False, lineterminator="\n", encoding="utf-8")
-        written.append(path)
+        text(rounded.to_csv(index=False, lineterminator="\n"), path)
 
     def text(content: str, path: Path) -> None:
-        path.write_text(content, encoding="utf-8", newline="\n")
+        # Write under a temporary name, then rename: a crash never leaves a half-written file.
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(content, encoding="utf-8", newline="\n")
+        os.replace(tmp, path)
         written.append(path)
 
     csv(cleaning.clean, output_dir / "cleaned_tickets.csv")

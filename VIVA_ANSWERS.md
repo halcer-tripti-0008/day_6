@@ -73,6 +73,8 @@ Study section 9 shows 2 tickets becoming 4 rows. In this project:
   with `keep_default_na=False`, then convert on purpose.
 - **Units and labels:** `"12h"`, `"$40"`, `"5 stars"` fail to parse; decide
   whether to strip them or reject them.
+- **Underscores:** Python's `float("1_5")` is 15, but `pd.to_numeric("1_5")`
+  fails. Different parsers disagree, so test the exact function you use.
 - **Floats:** `0.1 + 0.2 != 0.3`, so compare with a tolerance (`pytest.approx`).
 
 Study sections 5 and 6. In this project: `test_resolution_time_conversion` and

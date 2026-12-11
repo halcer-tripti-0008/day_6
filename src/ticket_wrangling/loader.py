@@ -37,8 +37,11 @@ def sha256_of(path: Path) -> str:
 def read_raw_tickets(path: Path | str) -> RawData:
     """Load the raw ticket CSV as text and check its structure (Task A)."""
     path = Path(path)
-    text = _read_text(path)
-    header = next(csv.reader(io.StringIO(text)), [])
+    text, digest = _read_text(path)
+    # Column names are matched case-insensitively and without surrounding spaces
+    # ("Ticket_ID " == "ticket_id"). The repeated-name check runs on these
+    # normalised names, so "Status" and "status" together are still rejected.
+    header = [name.strip().lower() for name in next(csv.reader(io.StringIO(text)), [])]
     _check_field_counts(text, len(header), path.name)
     try:
         frame = pd.read_csv(
@@ -51,12 +54,15 @@ def read_raw_tickets(path: Path | str) -> RawData:
     except (pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
         raise InputFileError(f"{path.name} is not a well-formed CSV file: {exc}") from exc
 
-    frame.columns = [str(c).strip() for c in frame.columns]
+    if len(frame.columns) == len(header):
+        frame.columns = header  # also undoes pandas' "status.1" renaming of repeated names
     try:
         report = validate_raw_schema(header, frame)
     except SchemaError as exc:
         raise SchemaError(f"{path.name}: {exc}") from exc
-    return RawData(frame=frame, schema=report, sha256=sha256_of(path))
+    # The hash is of the exact bytes that were parsed, not a second read of the
+    # file, so the manifest always describes the data that was actually processed.
+    return RawData(frame=frame, schema=report, sha256=digest)
 
 
 def read_category_reference(path: Path | str) -> pd.DataFrame:
@@ -66,7 +72,9 @@ def read_category_reference(path: Path | str) -> pd.DataFrame:
     multiply ticket rows, so it is rejected here, before any join happens.
     """
     path = Path(path)
-    reference = pd.read_csv(io.StringIO(_read_text(path)), dtype=str, keep_default_na=False)
+    text, _ = _read_text(path)
+    reference = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
+    reference.columns = [str(c).strip().lower() for c in reference.columns]
     missing = [c for c in REFERENCE_COLUMNS if c not in reference.columns]
     if missing:
         raise SchemaError(f"{path.name}: missing reference column(s): {', '.join(missing)}.")
@@ -107,7 +115,8 @@ def _check_field_counts(text: str, expected: int, name: str) -> None:
             )
 
 
-def _read_text(path: Path) -> str:
+def _read_text(path: Path) -> tuple[str, str]:
+    """Return the file's text and the SHA-256 of its bytes (one read)."""
     if not path.is_file():
         raise InputFileError(f"Input file not found: {path}")
     data = path.read_bytes()
@@ -115,7 +124,7 @@ def _read_text(path: Path) -> str:
         raise InputFileError(f"{path.name} is empty.")
     try:
         # utf-8-sig accepts files saved by Excel with a byte-order mark.
-        return data.decode("utf-8-sig")
+        return data.decode("utf-8-sig"), hashlib.sha256(data).hexdigest()
     except UnicodeDecodeError as exc:
         raise InputFileError(
             f"{path.name} is not UTF-8 text (byte {exc.start}). Re-save it as UTF-8."

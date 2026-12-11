@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from .errors import SchemaError
+from .errors import ProcessedDataError, SchemaError
 
 # ---------------------------------------------------------------------------
 # Column definitions
@@ -118,11 +118,13 @@ def validate_raw_schema(header: list[str], raw: pd.DataFrame) -> RawSchemaReport
 
 
 def validate_clean_schema(clean: pd.DataFrame) -> None:
-    """Post-condition on the processed table. Raises ``SchemaError`` listing every violation."""
+    """Post-condition on the processed table. Raises ``ProcessedDataError`` listing every violation."""
     problems: list[str] = []
 
     if tuple(clean.columns) != CLEAN_COLUMNS:
-        raise SchemaError(f"Processed columns are {list(clean.columns)}, expected {list(CLEAN_COLUMNS)}.")
+        raise ProcessedDataError(
+            f"Processed columns are {list(clean.columns)}, expected {list(CLEAN_COLUMNS)}."
+        )
 
     for spec in CLEAN_SCHEMA:
         column = clean[spec.name]
@@ -144,7 +146,7 @@ def validate_clean_schema(clean: pd.DataFrame) -> None:
             problems.append(f"{spec.name}: repeated values {sorted(map(str, present[present.duplicated()]))}")
 
     if problems:
-        raise SchemaError("Processed data breaks the schema: " + "; ".join(problems))
+        raise ProcessedDataError("Processed data breaks the schema: " + "; ".join(problems))
 
 
 def _is_text_column(column: pd.Series) -> bool:
