@@ -1,0 +1,12 @@
+source_row,ticket_id,column,rule,raw_value,action
+7,T-007,resolution_time_hours,invalid_number,bad,set to missing
+14,T-014,priority,invalid_priority,urgent,set to missing
+16,T-016,resolution_time_hours,out_of_range,-2,set to missing
+17,T-017,customer_rating,out_of_range,6,set to missing
+22,,ticket_id,missing_ticket_id,,row dropped
+23,T-002,ticket_id,conflicting_duplicate,,row dropped; ticket ID first seen at record 2
+26,T-024,ticket_id,exact_duplicate,,row dropped; identical to an earlier record
+27,T-025,category,invalid_category,marketing,set to missing
+28,T-026,resolution_time_hours,invalid_number,"1,5",set to missing
+29,T-027,resolution_time_hours,non_finite_number,inf,set to missing
+30,T-028,customer_rating,not_whole_number,4.5,set to missing

@@ -1,0 +1,150 @@
+{
+  "checks": [
+    {
+      "check": "raw: required columns present",
+      "detail": "ticket_id, category, priority, description, resolution_time_hours, customer_rating, status",
+      "passed": true,
+      "scope": "schema"
+    },
+    {
+      "check": "raw: ticket_id present on every row",
+      "detail": "1 row(s) without an ID",
+      "passed": false,
+      "scope": "raw"
+    },
+    {
+      "check": "raw: ticket_id unique",
+      "detail": "2 repeated ID(s)",
+      "passed": false,
+      "scope": "raw"
+    },
+    {
+      "check": "raw: all values valid",
+      "detail": "8 value(s) failed a type, range or allowed-value rule",
+      "passed": false,
+      "scope": "raw"
+    },
+    {
+      "check": "processed: ticket_id non-null and unique",
+      "detail": "29 IDs, 29 distinct",
+      "passed": true,
+      "scope": "processed"
+    },
+    {
+      "check": "processed: category in allowed set",
+      "detail": "account, billing, shipping, technical",
+      "passed": true,
+      "scope": "processed"
+    },
+    {
+      "check": "processed: priority in allowed set",
+      "detail": "low, medium, high",
+      "passed": true,
+      "scope": "processed"
+    },
+    {
+      "check": "processed: status in allowed set",
+      "detail": "open, in_progress, pending, resolved, closed",
+      "passed": true,
+      "scope": "processed"
+    },
+    {
+      "check": "processed: customer_rating in 1-5 and whole",
+      "detail": "25 rated",
+      "passed": true,
+      "scope": "processed"
+    },
+    {
+      "check": "processed: resolution_time_hours >= 0",
+      "detail": "23 with a time",
+      "passed": true,
+      "scope": "processed"
+    },
+    {
+      "check": "processed: rows accounted for",
+      "detail": "32 raw = 29 kept + 3 dropped",
+      "passed": true,
+      "scope": "processed"
+    }
+  ],
+  "columns": {
+    "category": {
+      "invalid_set_to_missing": 1,
+      "processed_dtype": "string",
+      "processed_missing": 2,
+      "processed_unique": 4,
+      "raw_missing": 1,
+      "raw_unique": 8
+    },
+    "customer_rating": {
+      "invalid_set_to_missing": 2,
+      "processed_dtype": "Int64",
+      "processed_missing": 4,
+      "processed_unique": 4,
+      "raw_missing": 2,
+      "raw_unique": 8
+    },
+    "description": {
+      "invalid_set_to_missing": 0,
+      "processed_dtype": "string",
+      "processed_missing": 1,
+      "processed_unique": 28,
+      "raw_missing": 1,
+      "raw_unique": 31
+    },
+    "priority": {
+      "invalid_set_to_missing": 1,
+      "processed_dtype": "category",
+      "processed_missing": 2,
+      "processed_unique": 3,
+      "raw_missing": 1,
+      "raw_unique": 7
+    },
+    "resolution_time_hours": {
+      "invalid_set_to_missing": 4,
+      "processed_dtype": "Float64",
+      "processed_missing": 6,
+      "processed_unique": 15,
+      "raw_missing": 2,
+      "raw_unique": 23
+    },
+    "status": {
+      "invalid_set_to_missing": 0,
+      "processed_dtype": "string",
+      "processed_missing": 1,
+      "processed_unique": 5,
+      "raw_missing": 1,
+      "raw_unique": 8
+    },
+    "ticket_id": {
+      "invalid_set_to_missing": 0,
+      "processed_dtype": "string",
+      "processed_missing": 0,
+      "processed_unique": 29,
+      "raw_missing": 1,
+      "raw_unique": 30
+    }
+  },
+  "extra_columns_ignored": [],
+  "issues_by_rule": {
+    "conflicting_duplicate": 1,
+    "exact_duplicate": 1,
+    "invalid_category": 1,
+    "invalid_number": 2,
+    "invalid_priority": 1,
+    "missing_ticket_id": 1,
+    "non_finite_number": 1,
+    "not_whole_number": 1,
+    "out_of_range": 2
+  },
+  "processed_checks_passed": true,
+  "rows": {
+    "dropped": {
+      "conflicting_duplicate": 1,
+      "exact_duplicate": 1,
+      "missing_ticket_id": 1
+    },
+    "processed": 29,
+    "raw": 32
+  }
+}

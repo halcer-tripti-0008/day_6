@@ -1,0 +1,30 @@
+source_row,ticket_id,category,priority,description,resolution_time_hours,customer_rating,status,is_resolved
+1,T-001,billing,high,Charged twice for one order,2.5,5,resolved,True
+2,T-002,technical,medium,Unable to reset password,8.0,4,open,False
+3,T-003,account,low,Update registered email address,1.0,5,resolved,True
+4,T-004,technical,high,Mobile app crashes on launch,12.0,3,pending,False
+5,T-005,billing,medium,Refund status not updated,3.5,4,resolved,True
+6,T-006,shipping,low,Package delivered successfully,4.0,5,closed,True
+7,T-007,technical,medium,Page returns an unexpected error,,2,open,False
+8,T-008,account,high,Account temporarily locked,2.0,4,resolved,True
+9,T-009,billing,low,Question about invoice,6.0,3,open,False
+10,T-010,shipping,medium,Delivery address corrected,5.0,5,resolved,True
+11,T-011,technical,high,Checkout API response is slow,10.0,4,in_progress,False
+12,T-012,billing,medium,Request for a copy of the receipt,3.0,,resolved,True
+13,T-013,account,low,Two-factor authentication enabled,1.5,5,closed,True
+14,T-014,shipping,,Package has not arrived,9.0,2,open,False
+15,T-015,technical,low,Browser cache caused display issue,3.0,4,resolved,True
+16,T-016,billing,high,Refund calculation needs review,,4,pending,False
+17,T-017,account,medium,Change account display name,2.5,,resolved,True
+18,T-018,shipping,low,Tracking page shows an old scan,4.5,,resolved,True
+19,T-019,technical,medium,Intermittent service timeout,7.0,5,closed,True
+20,T-020,billing,low,Clarification on monthly subscription,2.0,4,resolved,True
+21,T-021,,,Customer asks where to find settings,3.0,4,open,False
+24,T-023,account,medium,,2.0,4,,
+25,T-024,shipping,high,Package is marked delivered but missing,4.0,4,open,False
+27,T-025,,low,Unsubscribe link broken,1.0,3,resolved,True
+28,T-026,billing,medium,Card declined at checkout,,4,resolved,True
+29,T-027,technical,high,Data export times out,,3,closed,True
+30,T-028,shipping,medium,Wrong item delivered,6.0,,resolved,True
+31,T-029,account,low,Password reset email delayed,,5,resolved,True
+32,T-030,technical,medium,Dark mode toggle missing,,3,in_progress,False

@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "day6-ticket-wrangling"
+version = "0.6.0"
+description = "Day 6: a repeatable pandas pipeline for support-ticket data"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.5"]
+
+[project.scripts]
+ticket-wrangling = "ticket_wrangling.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "-ra --strict-markers --strict-config"
+# Any pandas warning (SettingWithCopy, FutureWarning, divide-by-zero) fails the test.
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["ticket_wrangling"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = ["if __name__ == .__main__.:"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "PT", "RET"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ticket_wrangling", "conftest"]

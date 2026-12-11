@@ -1,0 +1,80 @@
+
+=== 1. Series, DataFrame, dtypes ===
+   ticket_id priority  hours
+10       T-3     high    5.0
+20       T-1      low    1.5
+30       T-2   medium    NaN
+40       T-4      low    3.0
+ticket_id        str
+priority         str
+hours        float64
+one column is a Series: Series
+
+=== 2. loc (labels) vs iloc (positions) ===
+df.loc[20]   -> row whose LABEL is 20: T-1
+df.iloc[0]   -> FIRST row by position: T-3
+df.loc[10:30] includes the end label: ['T-3', 'T-1', 'T-2']
+df.iloc[0:2]  excludes the end position: ['T-3', 'T-1']
+boolean mask works with loc: ['T-1', 'T-4']
+
+=== 3. filtering, sorting, selecting ===
+   ticket_id  hours
+10       T-3    5.0
+40       T-4    3.0
+NaN is not > 2 and not <= 2 -> T-2 is in neither filter: ['T-1']
+
+=== 4. copy vs view ===
+after editing the .copy(), original hours unchanged: [5.0, 1.5, nan, 3.0]
+
+=== 5. read_csv guesses: NA strings and numeric types ===
+default read  : [{'id': 'A', 'rating': 5.0, 'note': nan}, {'id': 'B', 'rating': nan, 'note': nan}, {'id': 'C', 'rating': 4.0, 'note': 'ok'}] {'id': <StringDtype(storage='python', na_value=nan)>, 'rating': dtype('float64'), 'note': <StringDtype(storage='python', na_value=nan)>}
+text, no NA   : [{'id': 'A', 'rating': '5', 'note': 'NA'}, {'id': 'B', 'rating': '', 'note': 'null'}, {'id': 'C', 'rating': '4.0', 'note': 'ok'}]
+-> by default the note 'NA' became NaN and rating became float64 (5 -> 5.0)
+
+=== 6. what can go wrong with to_numeric ===
+    raw  to_numeric(coerce)
+0     3                 3.0
+1    4                  4.0
+2   1,5                 NaN
+3   1e3              1000.0
+4   inf                 inf
+5   abc                 NaN
+6                       NaN
+7  0x10                 NaN
+-> '1,5' silently NaN (locale), '1e3' -> 1000, 'inf' is a float, 'abc' and '' both NaN:
+   after coercion you cannot tell missing from invalid unless you compare with the raw text.
+errors='raise' stops at the first bad value: Unable to parse string '1,5' at position 2
+int column with a missing value becomes float: float64 | nullable Int64 keeps ints: [1, <NA>]
+
+=== 7. duplicates ===
+exact duplicates before normalising: 0
+exact duplicates after normalising : 1
+rows sharing an id                 : 2
+
+=== 8. groupby drops NaN keys unless told not to ===
+default      : {'a': 3, 'b': 4}
+dropna=False : {'a': 3, 'b': 4, nan: 3}
+
+=== 9. joins can duplicate rows ===
+2 tickets x 2 matching reference rows -> 4 rows:
+    id category           team
+0  T-1  billing        Finance
+1  T-1  billing  Finance (old)
+2  T-2  billing        Finance
+3  T-2  billing  Finance (old)
+validate='many_to_one' catches it: Merge keys are not unique in right dataset; not a many-to-one merge
+
+Duplicates in right:
+ category
+ billing ...
+
+=== 10. reshaping: pivot_table / crosstab / melt ===
+prio  high  low
+cat            
+a        1    1
+b        0    1
+  cat  prio  tickets
+0   a  high        1
+1   b  high        0
+2   a   low        1
+3   b   low        1

@@ -1,0 +1,38 @@
+{
+  "cleaning_rules": [
+    "R1 trim cells; blank and missing tokens become missing",
+    "R2 upper-case ticket_id; drop records without one",
+    "R3 normalise labels (case, category aliases, status separators)",
+    "R4 drop exact duplicate records, keep first",
+    "R5 drop later records that reuse a ticket_id, keep first",
+    "R6 labels outside the allowed sets become missing",
+    "R7 unparseable, infinite or out-of-range numbers become missing",
+    "R8 derive is_resolved from status (missing status stays missing)"
+  ],
+  "input_file": "tickets_raw.csv",
+  "input_sha256": "4bc2ca11870a365cbc1d07fb7067b1e8f3824e6672edbaa2a7eaea34ded6f947",
+  "overview": {
+    "avg_rating": 3.92,
+    "avg_resolution_hours": 4.46,
+    "median_resolution_hours": 3.5,
+    "rated_tickets": 25,
+    "resolved": 18,
+    "tickets": 29,
+    "timed_tickets": 23,
+    "unknown_status": 1,
+    "unresolved": 10
+  },
+  "pandas_version": "3.1.2",
+  "reference_file": "categories.csv",
+  "reference_sha256": "2611774a2a5d6e00bd2054e3b0a84e507dd3b18deffe7a5f91a46b438292b366",
+  "rows": {
+    "dropped": {
+      "conflicting_duplicate": 1,
+      "exact_duplicate": 1,
+      "missing_ticket_id": 1
+    },
+    "processed": 29,
+    "raw": 32
+  },
+  "rules_version": "day6-r1"
+}

@@ -1,0 +1,4 @@
+$ ruff check src tests study
+All checks passed!
+$ ruff format --check src tests study
+16 files already formatted

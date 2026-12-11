@@ -1,0 +1,6 @@
+category,owner_team,tickets,share_pct,resolved,known_status,resolution_rate_pct,timed_tickets,avg_resolution_hours,sla_hours,sla_checked,sla_breaches,rated_tickets,avg_rating
+account,Identity Team,6,20.69,5,5,100.0,5,1.8,2.0,5,1,5,4.6
+billing,Finance Ops,7,24.14,5,7,71.43,5,3.4,4.0,5,1,6,4.0
+shipping,Logistics,6,20.69,4,6,66.67,6,5.42,6.0,6,1,4,4.0
+technical,Platform Support,8,27.59,3,8,37.5,5,8.0,8.0,5,2,8,3.5
+(missing),,2,6.9,1,2,50.0,2,2.0,,0,0,2,3.5

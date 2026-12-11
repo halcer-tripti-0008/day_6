@@ -1,0 +1,5 @@
+priority,tickets,share_pct,resolved,known_status,resolution_rate_pct,timed_tickets,avg_resolution_hours,rated_tickets,avg_rating
+low,9,31.03,8,9,88.89,8,2.88,8,4.25
+medium,11,37.93,7,10,70.0,8,4.62,8,3.88
+high,7,24.14,3,7,42.86,5,6.1,7,3.86
+(missing),2,6.9,0,2,0.0,2,6.0,2,3.0

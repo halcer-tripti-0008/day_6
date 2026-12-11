@@ -1,0 +1,53 @@
+Bug: a row with extra fields was silently shifted into the wrong columns
+=========================================================================
+
+Found by: tests/test_schema.py::test_unreadable_files_raise_input_file_error
+          (case: header has 7 columns, data row has 9 fields)
+
+First test run (before the fix)
+-------------------------------
+FAILED tests/test_schema.py::test_unreadable_files_raise_input_file_error[content3-not a well-formed CSV]
+    Failed: DID NOT RAISE InputFileError
+2 failed, 117 passed in 2.17s
+(the other failure was a mistake in a test: it put the output folder inside the
+input file's folder, and the raw-data guard correctly refused it)
+
+Reproduction (pandas 3.1.2)
+---------------------------
+header: ticket_id,category,priority,description,resolution_time_hours,customer_rating,status
+row:    T-1,billing,low,text,1,5,resolved,extra,fields
+
+pd.read_csv(..., dtype=str, keep_default_na=False, na_filter=False)
+  index -> [('T-1', 'billing')]
+  row   -> {'ticket_id': 'low', 'category': 'text', 'priority': '1', 'description': '5',
+            'resolution_time_hours': 'resolved', 'customer_rating': 'extra', 'status': 'fields'}
+
+row:    T-1,billing,low            (too FEW fields)
+  row   -> {'ticket_id': 'T-1', 'category': 'billing', 'priority': 'low', 'description': '',
+            'resolution_time_hours': '', 'customer_rating': '', 'status': ''}
+
+Root cause
+----------
+When the first data row has more fields than the header, pandas assumes the
+extra leading fields are an index ("implicit index") and moves every value one
+or more columns to the right. No error and no warning. The result still has all
+7 required columns as text, so the schema check passed, and cleaning would have
+reported "low" as a ticket ID. Short rows are padded with "" (missing), which
+silently turns a broken row into a row of missing values.
+
+Fix
+---
+loader._check_field_counts reads the file once with the csv module and rejects
+any non-blank row whose field count differs from the header's, naming the line:
+  "tickets.csv is not a well-formed CSV file: line 2 has 9 fields, the header has 7."
+Blank lines are still allowed. Quoted commas are handled correctly because the
+csv module, not a string split, counts the fields.
+
+Regression tests added
+----------------------
+test_schema.py: extra fields (line 2 has 9), too few fields (line 2 has 3),
+a bad row later in the file (line 3 has 8), unclosed quote,
+test_extra_fields_are_not_silently_shifted_into_other_columns,
+test_blank_lines_are_allowed.
+
+After the fix: 124 passed (see results/test_results.txt).
